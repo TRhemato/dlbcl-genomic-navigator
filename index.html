@@ -82,113 +82,147 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .jump{display:none;position:fixed;right:14px;bottom:14px;z-index:5;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 16px;text-decoration:none;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 @media(max-width:900px){.jump{display:block}}
+header.band{position:relative}
+.lang{position:absolute;top:14px;right:max(4vw,16px);display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.lang button{border:0;border-radius:0;min-height:40px;padding:6px 16px;font-size:14px;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){header.band{padding-top:64px}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
+<div class="lang" role="group" aria-label="Language"><button type="button" data-lang="th" aria-pressed="true">ไทย</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
 <h1>DLBCL Genomic Navigator</h1>
-<p class="sub">เครื่องมือช่วยตัดสินใจข้างเตียงสำหรับ DLBCL: คำนวณ IPI / NCCN-IPI / CNS-IPI, จำแนก cell-of-origin (Hans), ประเมิน double-hit / double-expressor และประมาณ genetic subtype แบบ LymphGen (MCD, N1, A53, BN2, ST2, EZB) พร้อมความหมายทางการรักษา</p>
-<nav class="scroll"><a href="#tool">Patient workup</a><a href="#atlas">Subtype atlas</a><a href="#evidence">Evidence &amp; therapy</a><a href="#method">วิธีคิดและข้อจำกัด</a></nav>
+<p class="sub" data-t="intro"></p>
+<nav class="scroll"><a href="#tool" data-t="navTool"></a><a href="#atlas" data-t="navAtlas"></a><a href="#evidence" data-t="navEv"></a><a href="#method" data-t="navMethod"></a></nav>
 </div></header>
 
 <main>
 <section class="band" id="tool"><div class="wrap grid">
 <form id="f" autocomplete="off">
-<p class="note" id="sampleNote">แสดงข้อมูลตัวอย่าง (ผู้ป่วยสมมติ) — กด “ล้างข้อมูล” เพื่อเริ่มเคสใหม่ ข้อมูลไม่ถูกบันทึกหรือส่งออกจากเบราว์เซอร์</p>
-<fieldset><legend>1 · Clinical (IPI factors)</legend>
+<p class="note" id="sampleNote" data-t="sampleNote"></p>
+<fieldset><legend data-t="lg1"></legend>
 <div class="row">
-<label class="f">อายุ (ปี)<input type="number" id="age" min="15" max="110"></label>
+<label class="f"><span data-t="age"></span><input type="number" id="age" min="15" max="110"></label>
 <label class="f">ECOG<select id="ecog"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
 <label class="f">LDH (U/L)<input type="number" id="ldhv" step="1" min="0" inputmode="decimal"></label>
-<label class="f">ULN ของ LDH (U/L, ตามสถาบัน)<input type="number" id="uln" step="1" min="1" inputmode="decimal"></label>
+<label class="f"><span data-t="uln"></span><input type="number" id="uln" step="1" min="1" inputmode="decimal"></label>
 <div class="f ratio"><span>LDH / ULN</span><output id="ldhOut">—</output></div>
 <label class="f">Ann Arbor stage<select id="stage"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option></select></label>
-<label class="f">จำนวน extranodal sites<input type="number" id="ens" min="0" max="20"></label>
+<label class="f"><span data-t="ens"></span><input type="number" id="ens" min="0" max="20"></label>
 </div>
-<div class="grp">ตำแหน่ง extranodal ที่สำคัญ</div>
+<div class="grp" data-t="sitesHd"></div>
 <div class="chips" id="sites"></div>
 </fieldset>
 
 <fieldset><legend>2 · Pathology: COO (Hans) &amp; IHC</legend>
 <div class="row">
-<label class="f">CD10 (≥30%)<select id="cd10"><option value="">ไม่ทราบ</option><option value="1">Positive</option><option value="0">Negative</option></select></label>
-<label class="f">BCL6 (≥30%)<select id="bcl6"><option value="">ไม่ทราบ</option><option value="1">Positive</option><option value="0">Negative</option></select></label>
-<label class="f">MUM1 (≥30%)<select id="mum1"><option value="">ไม่ทราบ</option><option value="1">Positive</option><option value="0">Negative</option></select></label>
-<label class="f">COO by GEP (ถ้ามี)<select id="gep"><option value="">ไม่ได้ทำ</option><option>ABC</option><option>GCB</option><option>Unclassified</option></select></label>
+<label class="f">CD10 (≥30%)<select id="cd10"><option value="" data-t="unk"></option><option value="1">Positive</option><option value="0">Negative</option></select></label>
+<label class="f">BCL6 (≥30%)<select id="bcl6"><option value="" data-t="unk"></option><option value="1">Positive</option><option value="0">Negative</option></select></label>
+<label class="f">MUM1 (≥30%)<select id="mum1"><option value="" data-t="unk"></option><option value="1">Positive</option><option value="0">Negative</option></select></label>
+<label class="f"><span data-t="gep"></span><select id="gep"><option value="" data-t="notDone"></option><option>ABC</option><option>GCB</option><option>Unclassified</option></select></label>
 <label class="f">MYC IHC (%)<input type="number" id="mycihc" min="0" max="100"></label>
 <label class="f">BCL2 IHC (%)<input type="number" id="bcl2ihc" min="0" max="100"></label>
-<label class="f">EBER-ISH<select id="ebv"><option value="">ไม่ทราบ</option><option value="0">Negative</option><option value="1">Positive</option></select></label>
+<label class="f">EBER-ISH<select id="ebv"><option value="" data-t="unk"></option><option value="0">Negative</option><option value="1">Positive</option></select></label>
 </div>
 </fieldset>
 
 <fieldset><legend>3 · FISH / copy number</legend>
-<div class="grp">Rearrangements (FISH) — เลือก “ทำแล้ว” เพื่อให้ผลลบมีความหมาย</div>
+<div class="grp" data-t="fishHd"></div>
 <div class="row" style="margin-bottom:10px">
-<label class="f">FISH ทำแล้ว?<select id="fishdone"><option value="0">ยังไม่ทำ</option><option value="1">ทำแล้ว</option></select></label>
-<label class="f">Copy-number data (WES/array/panel CNV)?<select id="cnvdone"><option value="0">ไม่มี</option><option value="1">มี</option></select></label>
+<label class="f"><span data-t="fishQ"></span><select id="fishdone"><option value="0" data-t="notYet"></option><option value="1" data-t="done"></option></select></label>
+<label class="f"><span data-t="cnvQ"></span><select id="cnvdone"><option value="0" data-t="no"></option><option value="1" data-t="yes"></option></select></label>
 </div>
 <div class="chips" id="sv"></div>
 </fieldset>
 
 <fieldset><legend>4 · NGS mutations</legend>
-<label class="f">วางรายชื่อยีนจากรายงาน NGS (คั่นด้วย , หรือเว้นวรรค) แล้วกด “อ่านรายชื่อ”
-<textarea id="paste" placeholder="เช่น MYD88 L265P, CD79B Y196H, PIM1, KMT2D"></textarea></label>
-<div class="btns" style="margin:8px 0 4px"><button type="button" id="parse">อ่านรายชื่อ</button><span class="note" id="parseMsg" aria-live="polite"></span></div>
+<label class="f"><span data-t="pasteLbl"></span>
+<textarea id="paste" data-tp="pastePh"></textarea></label>
+<div class="btns" style="margin:8px 0 4px"><button type="button" id="parse" data-t="parse"></button><span class="note" id="parseMsg" aria-live="polite"></span></div>
 <div id="muts"></div>
 </fieldset>
-<div class="btns"><button type="button" id="clear">ล้างข้อมูล</button><button type="button" id="sample">โหลดเคสตัวอย่าง</button></div>
+<div class="btns"><button type="button" id="clear" data-t="clear"></button><button type="button" id="sample" data-t="sample"></button></div>
 </form>
 
 <aside class="report" id="report" aria-live="polite">
 <div class="call"><b id="callName">—</b><span id="callSub"></span></div>
 <p class="note" id="callNote" style="margin:6px 0 0"></p>
-<h3>Genetic feature score (approximation ของ LymphGen)</h3>
+<h3 data-t="barsHd"></h3>
 <div class="bars" id="bars"></div>
 <h3>Prognostic scores &amp; pathology</h3>
 <div class="kv" id="kv"></div>
-<h3>ข้อควรพิจารณาทางคลินิก</h3>
+<h3 data-t="flagsHd"></h3>
 <ul class="flags" id="flags"></ul>
-<div class="btns" style="margin-top:14px"><button type="button" class="pri" id="copy">Copy สรุปสำหรับ chart / tumor board</button></div>
+<div class="btns" style="margin-top:14px"><button type="button" class="pri" id="copy" data-t="copy"></button></div>
 </aside>
 </div></section>
 
 <section class="band" id="atlas" style="background:var(--panel)"><div class="wrap">
 <h2>Subtype atlas</h2>
-<p class="sub" style="margin-bottom:18px">สรุปจาก Phelan, Enssle, Corcoran, Wright &amp; Staudt. <i>Annu Rev Cancer Biol</i> 2026;10:439–60 ร่วมกับ Wright 2020 (LymphGen) และ Wilson 2021 (Phoenix) — ความถี่ของยีนคือ % ในแต่ละ subtype ตามรูปในบทความ</p>
+<p class="sub" style="margin-bottom:18px" data-t="atlasSub"></p>
 <div class="atlas" id="cards"></div>
 </div></section>
 
 <section class="band" id="evidence"><div class="wrap">
 <h2>Evidence &amp; therapy map</h2>
-<p class="sub" style="margin-bottom:14px">หลักฐานที่เชื่อม molecular subtype กับการรักษา — ส่วนใหญ่เป็น subgroup/post hoc หรือ phase 2; ยังไม่มีการรักษาตาม LymphGen ที่เป็น standard of care นอก clinical trial</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Study</th><th>Setting</th><th>ผลที่เกี่ยวข้องกับ subtype</th><th>ความหมายหน้างาน</th></tr></thead><tbody id="ev"></tbody></table></div>
-<h3 style="margin:26px 0 8px">Relapsed / refractory — กรอบคิดทั่วไป (ไม่ขึ้นกับ subtype)</h3>
-<div class="scroll"><table class="stack"><thead><tr><th>สถานการณ์</th><th>ทางเลือกหลัก</th><th>หมายเหตุ</th></tr></thead><tbody id="rr"></tbody></table></div>
+<p class="sub" style="margin-bottom:14px" data-t="evSub"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Study</th><th>Setting</th><th data-t="evC3"></th><th data-t="evC4"></th></tr></thead><tbody id="ev"></tbody></table></div>
+<h3 style="margin:26px 0 8px" data-t="rrHd"></h3>
+<div class="scroll"><table class="stack"><thead><tr><th data-t="rrC1"></th><th data-t="rrC2"></th><th data-t="rrC3"></th></tr></thead><tbody id="rr"></tbody></table></div>
 </div></section>
 
 <section class="band" id="method" style="background:var(--panel)"><div class="wrap">
-<h2>วิธีคิดและข้อจำกัด</h2>
-<div style="max-width:78ch">
-<p><b>นี่ไม่ใช่ LymphGen จริง.</b> LymphGen (Wright et al. <i>Cancer Cell</i> 2020) เป็น Bayesian classifier ที่ใช้ mutation, CNV และ translocation จำนวนมาก และให้ความน่าจะเป็น ≥90% = core, 50–90% = extended. เครื่องมือนี้ใช้ <b>weighted feature score</b> ที่ถอดจาก hallmark lesions และความถี่ยีนในบทความ เพื่อให้แพทย์เห็นทิศทางเร็ว ๆ จาก NGS panel ที่มีอยู่จริง. หากต้องการผลทางการ ให้ส่งข้อมูลไปที่ <a href="https://llmpp.nih.gov/lymphgen/index.php">LymphGen 2.0 web tool (NCI)</a> ซึ่งรองรับข้อมูลไม่ครบ (เช่น ไม่มี CNV).</p>
-<p><b>กติกาการ call:</b> คะแนน ≥5 = “core-like”, 3–4.9 = “probable”, ต่ำกว่า 3 = Other/unclassified. ถ้าสอง subtype ต่างกัน &lt;1.5 คะแนน แสดงเป็น composite. A53 ต้องมี aneuploidy หรือ TP53 biallelic (mutation + deletion) — <b>TP53 mutation อย่างเดียวไม่ใช่ A53</b> (บทความเน้นข้อนี้). EZB + MYC rearrangement = EZB-DH (= HGBL/DLBCL with MYC and BCL2 rearrangements ใน WHO-HEM5).</p>
-<p><b>Prognostic scores:</b> IPI (age &gt;60, LDH &gt;ULN, ECOG ≥2, stage III–IV, &gt;1 extranodal site); aaIPI สำหรับอายุ ≤60; R-IPI; NCCN-IPI (อายุ 41–60/61–75/&gt;75 = 1/2/3, LDH/ULN &gt;1–3×/&gt;3× = 1/2 (คำนวณจาก LDH ÷ ULN ของแต่ละสถาบัน; ค่า ULN ที่กรอกจะถูกจำไว้ในเครื่องนั้น), stage III–IV, extranodal ที่ BM/CNS/liver-GI/lung, ECOG ≥2; รวม 0–8); CNS-IPI = IPI + kidney/adrenal (2-y CNS relapse ≈0.6% / 3.4% / 10.2%). Hans algorithm ใช้ cut-off 30%. Double-expressor: MYC ≥40% และ BCL2 ≥50%.</p>
-<p><b>ข้อจำกัดของ panel:</b> NGS หลายเจ้าไม่ครอบคลุม CD70, OSBPL10, UBE2A, SGK1, ACTG1 หรือ CNV ทำให้คะแนนต่ำกว่าความจริง; ไม่มี FISH ทำให้ EZB/BN2 ประเมินต่ำ. ใช้ร่วมกับดุลยพินิจทางคลินิกและ multidisciplinary tumor board เสมอ.</p>
-</div>
+<h2 data-t="navMethod"></h2>
+<div style="max-width:78ch" data-t="method"></div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Decision-support / educational use only — not a validated diagnostic device. Last content review: Dec 2026 (incl. frontMIND, ASCO 2026). ข้อมูลผู้ป่วยประมวลผลในเบราว์เซอร์เท่านั้น.</div></footer>
-<a class="jump" href="#report" id="jump">ผล: —</a>
+<footer class="band"><div class="wrap" data-t="footer"></div></footer>
+<a class="jump" href="#report" id="jump">—</a>
 <div class="toast" id="toast"></div>
 
 <script>
 {
+let lang="th";try{const s=localStorage.getItem("dlbcl_lang");if(s==="en"||s==="th")lang=s}catch(e){}
+const L=(th,en)=>lang==="en"?en:th;
+const T={
+th:{intro:"เครื่องมือช่วยตัดสินใจข้างเตียงสำหรับ DLBCL: คำนวณ IPI / NCCN-IPI / CNS-IPI, จำแนก cell-of-origin (Hans), ประเมิน double-hit / double-expressor และประมาณ genetic subtype แบบ LymphGen (MCD, N1, A53, BN2, ST2, EZB) พร้อมความหมายทางการรักษา",
+navTool:"Patient workup",navAtlas:"Subtype atlas",navEv:"Evidence &amp; therapy",navMethod:"วิธีคิดและข้อจำกัด",
+sampleNote:"แสดงข้อมูลตัวอย่าง (ผู้ป่วยสมมติ) — กด “ล้างข้อมูล” เพื่อเริ่มเคสใหม่ ข้อมูลไม่ถูกบันทึกหรือส่งออกจากเบราว์เซอร์",
+lg1:"1 · Clinical (IPI factors)",age:"อายุ (ปี)",uln:"ULN ของ LDH (U/L, ตามสถาบัน)",ens:"จำนวน extranodal sites",sitesHd:"ตำแหน่ง extranodal ที่สำคัญ",
+unk:"ไม่ทราบ",gep:"COO by GEP (ถ้ามี)",notDone:"ไม่ได้ทำ",fishHd:"Rearrangements (FISH) — เลือก “ทำแล้ว” เพื่อให้ผลลบมีความหมาย",fishQ:"FISH ทำแล้ว?",notYet:"ยังไม่ทำ",done:"ทำแล้ว",cnvQ:"Copy-number data (WES/array/panel CNV)?",no:"ไม่มี",yes:"มี",
+pasteLbl:"วางรายชื่อยีนจากรายงาน NGS (คั่นด้วย , หรือเว้นวรรค) แล้วกด “อ่านรายชื่อ”",pastePh:"เช่น MYD88 L265P, CD79B Y196H, PIM1, KMT2D",parse:"อ่านรายชื่อ",clear:"ล้างข้อมูล",sample:"โหลดเคสตัวอย่าง",
+barsHd:"Genetic feature score (approximation ของ LymphGen)",flagsHd:"ข้อควรพิจารณาทางคลินิก",copy:"Copy สรุปสำหรับ chart / tumor board",
+atlasSub:"สรุปจาก Phelan, Enssle, Corcoran, Wright &amp; Staudt. <i>Annu Rev Cancer Biol</i> 2026;10:439–60 ร่วมกับ Wright 2020 (LymphGen) และ Wilson 2021 (Phoenix) — ความถี่ของยีนคือ % ในแต่ละ subtype ตามรูปในบทความ",
+evSub:"หลักฐานที่เชื่อม molecular subtype กับการรักษา — ส่วนใหญ่เป็น subgroup/post hoc หรือ phase 2; ยังไม่มีการรักษาตาม LymphGen ที่เป็น standard of care นอก clinical trial",
+evC3:"ผลที่เกี่ยวข้องกับ subtype",evC4:"ความหมายหน้างาน",rrHd:"Relapsed / refractory — กรอบคิดทั่วไป (ไม่ขึ้นกับ subtype)",rrC1:"สถานการณ์",rrC2:"ทางเลือกหลัก",rrC3:"หมายเหตุ",
+method:`<p><b>นี่ไม่ใช่ LymphGen จริง.</b> LymphGen (Wright et al. <i>Cancer Cell</i> 2020) เป็น Bayesian classifier ที่ใช้ mutation, CNV และ translocation จำนวนมาก และให้ความน่าจะเป็น ≥90% = core, 50–90% = extended. เครื่องมือนี้ใช้ <b>weighted feature score</b> ที่ถอดจาก hallmark lesions และความถี่ยีนในบทความ เพื่อให้แพทย์เห็นทิศทางเร็ว ๆ จาก NGS panel ที่มีอยู่จริง. หากต้องการผลทางการ ให้ส่งข้อมูลไปที่ <a href="https://llmpp.nih.gov/lymphgen/index.php">LymphGen 2.0 web tool (NCI)</a> ซึ่งรองรับข้อมูลไม่ครบ (เช่น ไม่มี CNV).</p>
+<p><b>กติกาการ call:</b> คะแนน ≥5 = “core-like”, 3–4.9 = “probable”, ต่ำกว่า 3 = Other/unclassified. ถ้าสอง subtype ต่างกัน &lt;1.5 คะแนน แสดงเป็น composite. A53 ต้องมี aneuploidy หรือ TP53 biallelic (mutation + deletion) — <b>TP53 mutation อย่างเดียวไม่ใช่ A53</b> (บทความเน้นข้อนี้). EZB + MYC rearrangement = EZB-DH (= HGBL/DLBCL with MYC and BCL2 rearrangements ใน WHO-HEM5).</p>
+<p><b>Prognostic scores:</b> IPI (age &gt;60, LDH &gt;ULN, ECOG ≥2, stage III–IV, &gt;1 extranodal site); aaIPI สำหรับอายุ ≤60; R-IPI; NCCN-IPI (อายุ 41–60/61–75/&gt;75 = 1/2/3, LDH/ULN &gt;1–3×/&gt;3× = 1/2 (คำนวณจาก LDH ÷ ULN ของแต่ละสถาบัน; ค่า ULN ที่กรอกจะถูกจำไว้ในเครื่องนั้น), stage III–IV, extranodal ที่ BM/CNS/liver-GI/lung, ECOG ≥2; รวม 0–8); CNS-IPI = IPI + kidney/adrenal (2-y CNS relapse ≈0.6% / 3.4% / 10.2%). Hans algorithm ใช้ cut-off 30%. Double-expressor: MYC ≥40% และ BCL2 ≥50%.</p>
+<p><b>ข้อจำกัดของ panel:</b> NGS หลายเจ้าไม่ครอบคลุม CD70, OSBPL10, UBE2A, SGK1, ACTG1 หรือ CNV ทำให้คะแนนต่ำกว่าความจริง; ไม่มี FISH ทำให้ EZB/BN2 ประเมินต่ำ. ใช้ร่วมกับดุลยพินิจทางคลินิกและ multidisciplinary tumor board เสมอ.</p>`,
+footer:"Decision-support / educational use only — not a validated diagnostic device. Last content review: Dec 2026 (incl. frontMIND, ASCO 2026). ข้อมูลผู้ป่วยประมวลผลในเบราว์เซอร์เท่านั้น."},
+en:{intro:"Bedside decision support for DLBCL: calculates IPI / NCCN-IPI / CNS-IPI, assigns cell of origin (Hans), flags double-hit / double-expressor status and estimates the LymphGen-style genetic subtype (MCD, N1, A53, BN2, ST2, EZB) with its therapeutic implications.",
+navTool:"Patient workup",navAtlas:"Subtype atlas",navEv:"Evidence &amp; therapy",navMethod:"Method and limitations",
+sampleNote:"Showing a sample (fictional) patient — press “Clear” to start a new case. Data are never stored or sent outside your browser.",
+lg1:"1 · Clinical (IPI factors)",age:"Age (years)",uln:"LDH ULN (U/L, your institution)",ens:"Number of extranodal sites",sitesHd:"Key extranodal sites",
+unk:"Unknown",gep:"COO by GEP (if available)",notDone:"Not done",fishHd:"Rearrangements (FISH) — set “Done” so that negative results count",fishQ:"FISH performed?",notYet:"Not yet",done:"Done",cnvQ:"Copy-number data (WES/array/panel CNV)?",no:"No",yes:"Yes",
+pasteLbl:"Paste the gene list from the NGS report (comma- or space-separated), then press “Read list”",pastePh:"e.g. MYD88 L265P, CD79B Y196H, PIM1, KMT2D",parse:"Read list",clear:"Clear",sample:"Load sample case",
+barsHd:"Genetic feature score (LymphGen approximation)",flagsHd:"Clinical considerations",copy:"Copy summary for chart / tumor board",
+atlasSub:"Summarized from Phelan, Enssle, Corcoran, Wright &amp; Staudt. <i>Annu Rev Cancer Biol</i> 2026;10:439–60, with Wright 2020 (LymphGen) and Wilson 2021 (Phoenix). Gene frequencies are % within each subtype, from the review's figures.",
+evSub:"Evidence linking molecular subtype to treatment — mostly subgroup/post hoc or phase 2; LymphGen-directed therapy is not yet standard of care outside clinical trials.",
+evC3:"Subtype-relevant findings",evC4:"Bedside meaning",rrHd:"Relapsed / refractory — general framework (subtype-independent)",rrC1:"Situation",rrC2:"Main options",rrC3:"Notes",
+method:`<p><b>This is not the real LymphGen.</b> LymphGen (Wright et al. <i>Cancer Cell</i> 2020) is a Bayesian classifier using many mutation, CNV and translocation features, reporting probabilities ≥90% = core and 50–90% = extended. This tool uses a <b>weighted feature score</b> derived from the hallmark lesions and gene frequencies in the review, to give clinicians a quick direction from the NGS panel they actually have. For a formal result, submit data to the <a href="https://llmpp.nih.gov/lymphgen/index.php">LymphGen 2.0 web tool (NCI)</a>, which handles incomplete data (e.g. no CNV).</p>
+<p><b>Calling rules:</b> score ≥5 = “core-like”, 3–4.9 = “probable”, below 3 = Other/unclassified. If two subtypes are within 1.5 points, a composite is shown. A53 requires aneuploidy or biallelic TP53 (mutation + deletion) — <b>a TP53 mutation alone is not A53</b> (as the review stresses). EZB + MYC rearrangement = EZB-DH (= DLBCL/HGBL with MYC and BCL2 rearrangements in WHO-HEM5).</p>
+<p><b>Prognostic scores:</b> IPI (age &gt;60, LDH &gt;ULN, ECOG ≥2, stage III–IV, &gt;1 extranodal site); aaIPI for age ≤60; R-IPI; NCCN-IPI (age 41–60/61–75/&gt;75 = 1/2/3, LDH/ULN &gt;1–3×/&gt;3× = 1/2 (computed as LDH ÷ your institution's ULN; the ULN you enter is remembered on that device), stage III–IV, extranodal BM/CNS/liver-GI/lung, ECOG ≥2; total 0–8); CNS-IPI = IPI + kidney/adrenal (2-y CNS relapse ≈0.6% / 3.4% / 10.2%). Hans algorithm uses a 30% cut-off. Double-expressor: MYC ≥40% and BCL2 ≥50%.</p>
+<p><b>Panel limitations:</b> many NGS panels do not cover CD70, OSBPL10, UBE2A, SGK1, ACTG1 or CNV, so scores underestimate; without FISH, EZB/BN2 are underestimated. Always use with clinical judgement and a multidisciplinary tumor board.</p>`,
+footer:"Decision-support / educational use only — not a validated diagnostic device. Last content review: Dec 2026 (incl. frontMIND, ASCO 2026). Patient data are processed in the browser only."}};
+
 const ST=["MCD","N1","A53","BN2","ST2","EZB"];
 const COL={MCD:"var(--MCD)",N1:"var(--N1)",A53:"var(--A53)",BN2:"var(--BN2)",ST2:"var(--ST2)",EZB:"var(--EZB)"};
 const SITES=[["bm","Bone marrow"],["cns","CNS (parenchyma/CSF)"],["livgi","Liver / GI"],["lung","Lung"],["kid","Kidney / adrenal"],["testis","Testis"],["breast","Breast"],["uterus","Uterus"],["eye","Vitreoretinal"],["skinleg","Skin (leg-type)"]];
-const SV=[["MYCR","MYC rearrangement"],["BCL2R","BCL2 rearrangement"],["BCL6R","BCL6 rearrangement"],["TP53del","17p / TP53 deletion"],["CDKN2A","CDKN2A deletion (9p21)"],["aneu","Aneuploidy (หลาย arm-level gain/loss)"],["SPIB","SPIB gain/amp (19q)"],["REL","REL amp (2p16)"],["g18q","18q / BCL2 gain"]];
-// gene, label, subtype hint
+const SV=[["MYCR","MYC rearrangement"],["BCL2R","BCL2 rearrangement"],["BCL6R","BCL6 rearrangement"],["TP53del","17p / TP53 deletion"],["CDKN2A","CDKN2A deletion (9p21)"],["aneu",["Aneuploidy (หลาย arm-level gain/loss)","Aneuploidy (multiple arm-level gains/losses)"]],["SPIB","SPIB gain/amp (19q)"],["REL","REL amp (2p16)"],["g18q","18q / BCL2 gain"]];
 const MUT=[
 ["MYD88L265P","MYD88 L265P","MCD"],["CD79B","CD79B","MCD"],["PIM1","PIM1","MCD"],["HLAB","HLA-B","MCD"],["BTG1","BTG1","MCD"],["ETV6","ETV6","MCD"],["KLHL14","KLHL14","MCD"],["PRDM1","PRDM1","MCD"],["TBL1XR1","TBL1XR1","MCD"],["OSBPL10","OSBPL10","MCD"],["TOX","TOX","MCD"],
 ["NOTCH1","NOTCH1 (PEST)","N1"],["IRF2BP2","IRF2BP2","N1"],["KLHL6","KLHL6","N1"],["RAS","KRAS/NRAS/BRAF","N1"],
@@ -206,121 +240,152 @@ ST2:{SGK1:4,TET2:3,DUSP2:1,ZFP36L1:1,NFKBIA:1.5,ITPKB:1,SOCS1:1,JUNB:1,ACTG1:1.5
 EZB:{EZH2:4,BCL2R:4,CREBBP:1.5,KMT2D:1,EP300:2,TNFRSF14:1,MEF2B:1.5,IRF8:1,GNA13:1,S1PR2:1.5,ARID1A:1,STAT6:1.5,REL:1,FAS:.5,CIITA:.5}};
 
 const CARDS=[
-{k:"MCD",c:"--MCD",t:"MYD88<sup>L265P</sup> + CD79B",coo:"ABC เป็นหลัก",g:"MYD88 L265P 66%, CD79B 50%, PIM1 93%, HLA-B 74%, BTG1 70%, CDKN2A loss 62%, ETV6, SPIB gain, KLHL14, PRDM1, TBL1XR1",bio:"Chronic active BCR signaling ผ่าน My-T-BCR supercomplex (MYD88–TLR9–BCR) → NF-κB; autoreactive IgM, IGHV4-34 บ่อย; immune evasion (MHC-I loss) >75%; TME ขาด T cell",rel:"PCNSL, primary testicular, vitreoretinal, leg-type; LPL/WM (MYD88)",px:"ผลกับ R-CHOP ด้อย; ชอบ extranodal immune-privileged sites (CNS, testis, eye) และ CNS relapse",tx:"Phoenix (<60 ปี): ibrutinib + R-CHOP EFS 100% vs 48%; ibrutinib monotherapy ใน PCNSL ตอบสนอง 94%; ViPOR R/R: CR 5/6. ควรพิจารณา BTKi-based trial, CNS staging"},
-{k:"N1",c:"--N1",t:"NOTCH1 PEST truncation",coo:"ABC (~5% ของ ABC)",g:"NOTCH1 100%, TP53 32%, IRF2BP2 28%, TNFAIP3 27%, TBL1XR1 23%, DTX1 23%, KLHL6, BCR negative-regulator loss (PTPN6, PRKCD), KRAS/NRAS/BRAF >15%",bio:"Atypical memory B-cell (T-bet+, IgM) origin; quiescence signature (KLF2) → ดื้อเคมีบำบัด; stroma/macrophage ให้ NOTCH ligand",rel:"CLL/Richter (NOTCH1)",px:"แย่ที่สุด: 5-y OS ~27% ด้วย R-CHOP",tx:"Phoenix (<60 ปี): ibrutinib + R-CHOP OS 100% vs 50%; ViPOR CR 1/1; RAS/BRAF → targeted trial (vemurafenib, RAS inhibitors)"},
-{k:"A53",c:"--A53",t:"TP53 inactivation + aneuploidy",coo:"ABC 50–75%, ที่เหลือ GCB/unclassified",g:"TP53 87%, 17p loss, 6q loss, หลาย arm-level gain/loss, B2M, ETV6, MYD88 L265P / CD79B บางราย, CNPY3 gain ~25%, NFKBIZ amp",bio:"Biallelic TP53 loss; ชีววิทยาคล้าย MCD (IRF4, IgM, IGHV4-34) — อาจพึ่ง BCR/NF-κB",rel:"—",px:"ด้อย; ต้องมี CNV จึงจะ call ได้ — TP53 mutation อย่างเดียวไม่ใช่ A53",tx:"ยังไม่มีข้อมูลว่า BTKi ได้ผลแบบ MCD (Phoenix ไม่มี CNV); เหมาะกับ clinical trial / T-cell engager / CAR-T"},
-{k:"BN2",c:"--BN2",t:"BCL6 translocation + NOTCH2",coo:"ทั้ง 3 แบบ ส่วนใหญ่ unclassified",g:"BCL6-R 73%, TNFAIP3 52%, DTX1 50%, NOTCH2 42%, CD70 41% (เฉพาะ BN2), BCL10, SPEN, UBE2A, CCND3, MYD88 non-L265P",bio:"NOTCH2 + NF-κB (BCL10, TNFAIP3); IgM/IGHV4-34 บ่อย; TME มี TFH/stroma มาก; อาจมาจาก occult MZL",rel:"Marginal zone lymphoma",px:"ABC/GCB-BN2 ผลดี; unclassified-BN2 ด้อย",tx:"Phoenix: ไม่เห็นประโยชน์ของ ibrutinib — BTKi efficacy ยังเป็นคำถามเปิด; R-CHOP / pola-R-CHP ตามมาตรฐาน"},
-{k:"ST2",c:"--ST2",t:"SGK1 + TET2",coo:"GCB เป็นหลัก (~10% ของ DLBCL)",g:"TET2 48%, DUSP2 44%, ZFP36L1, SGK1 37%, NFKBIA, ITPKB, SOCS1, ACTG1, JUNB, STAT3, P2RY8/GNA13",bio:"Tonic BCR → PI3K/AKT; JAK-STAT/STAT6 (IL-4 จาก TFH); BCL2 ต่ำ; glucocorticoid ยับยั้ง tonic BCR signaling",rel:"NLPHL / T-cell/histiocyte-rich LBCL",px:"ดีมากกับ R-CHOP",tx:"มาตรฐาน R-CHOP; RAC2 mutation อาจทำให้ดื้อ ibrutinib"},
-{k:"EZB",c:"--EZB",t:"EZH2 + BCL2 translocation",coo:"GCB (>60% ของ GCB)",g:"BCL2-R 68%, TNFRSF14 66%, KMT2D 54%, CREBBP 53%, EZH2 45%, EP300, MEF2B, IRF8, GNA13, S1PR2, STAT6, CIITA; EZB-DH เพิ่ม TP53, GNA13, DDX3X, FOXO1",bio:"Epigenetic (EZH2/KMT2D/CREBBP), tonic BCR, GC light zone + TFH ใน nonDH; EZB-DH = dark zone/MYC, TME เย็น, มัก BCR-negative",rel:"Follicular lymphoma (transformation)",px:"EZB-nonDH ดี; EZB-DH (= HGBL-MYC/BCL2) ด้อยกับ R-CHOP",tx:"EZH2 inhibitor (tazemetostat) ใน EZH2-mut (trial ใน DLBCL); EZB-DH: venetoclax-containing ViPOR CR 3/6, 2-y PFS 47%; nonDH ที่มี CARD11/TNFAIP3 อาจดื้อ BTKi"}];
+{k:"MCD",c:"--MCD",th:{t:"MYD88<sup>L265P</sup> + CD79B",coo:"ABC เป็นหลัก",g:"MYD88 L265P 66%, CD79B 50%, PIM1 93%, HLA-B 74%, BTG1 70%, CDKN2A loss 62%, ETV6, SPIB gain, KLHL14, PRDM1, TBL1XR1",bio:"Chronic active BCR signaling ผ่าน My-T-BCR supercomplex (MYD88–TLR9–BCR) → NF-κB; autoreactive IgM, IGHV4-34 บ่อย; immune evasion (MHC-I loss) >75%; TME ขาด T cell",rel:"PCNSL, primary testicular, vitreoretinal, leg-type; LPL/WM (MYD88)",px:"ผลกับ R-CHOP ด้อย; ชอบ extranodal immune-privileged sites (CNS, testis, eye) และ CNS relapse",tx:"Phoenix (<60 ปี): ibrutinib + R-CHOP EFS 100% vs 48%; ibrutinib monotherapy ใน PCNSL ตอบสนอง 94%; ViPOR R/R: CR 5/6. ควรพิจารณา BTKi-based trial, CNS staging"},
+en:{t:"MYD88<sup>L265P</sup> + CD79B",coo:"Mostly ABC",g:"MYD88 L265P 66%, CD79B 50%, PIM1 93%, HLA-B 74%, BTG1 70%, CDKN2A loss 62%, ETV6, SPIB gain, KLHL14, PRDM1, TBL1XR1",bio:"Chronic active BCR signaling via the My-T-BCR supercomplex (MYD88–TLR9–BCR) → NF-κB; autoreactive IgM, frequent IGHV4-34; immune evasion (MHC-I loss) in >75%; T cell–depleted TME",rel:"PCNSL, primary testicular, vitreoretinal, leg-type; LPL/WM (MYD88)",px:"Inferior with R-CHOP; tropism for immune-privileged extranodal sites (CNS, testis, eye) and CNS relapse",tx:"Phoenix (<60 y): ibrutinib + R-CHOP EFS 100% vs 48%; ibrutinib monotherapy in PCNSL: 94% responses; ViPOR R/R: CR 5/6. Consider BTKi-based trials and CNS staging"}},
+{k:"N1",c:"--N1",th:{t:"NOTCH1 PEST truncation",coo:"ABC (~5% ของ ABC)",g:"NOTCH1 100%, TP53 32%, IRF2BP2 28%, TNFAIP3 27%, TBL1XR1 23%, DTX1 23%, KLHL6, BCR negative-regulator loss (PTPN6, PRKCD), KRAS/NRAS/BRAF >15%",bio:"Atypical memory B-cell (T-bet+, IgM) origin; quiescence signature (KLF2) → ดื้อเคมีบำบัด; stroma/macrophage ให้ NOTCH ligand",rel:"CLL/Richter (NOTCH1)",px:"แย่ที่สุด: 5-y OS ~27% ด้วย R-CHOP",tx:"Phoenix (<60 ปี): ibrutinib + R-CHOP OS 100% vs 50%; ViPOR CR 1/1; RAS/BRAF → targeted trial (vemurafenib, RAS inhibitors)"},
+en:{t:"NOTCH1 PEST truncation",coo:"ABC (~5% of ABC)",g:"NOTCH1 100%, TP53 32%, IRF2BP2 28%, TNFAIP3 27%, TBL1XR1 23%, DTX1 23%, KLHL6, loss of BCR negative regulators (PTPN6, PRKCD), KRAS/NRAS/BRAF >15%",bio:"Atypical memory B-cell origin (T-bet+, IgM); quiescence program (KLF2) → chemoresistance; stromal cells/macrophages supply NOTCH ligands",rel:"CLL/Richter (NOTCH1)",px:"Worst outcome: 5-y OS ~27% with R-CHOP",tx:"Phoenix (<60 y): ibrutinib + R-CHOP OS 100% vs 50%; ViPOR CR 1/1; RAS/BRAF → targeted trials (vemurafenib, RAS inhibitors)"}},
+{k:"A53",c:"--A53",th:{t:"TP53 inactivation + aneuploidy",coo:"ABC 50–75%, ที่เหลือ GCB/unclassified",g:"TP53 87%, 17p loss, 6q loss, หลาย arm-level gain/loss, B2M, ETV6, MYD88 L265P / CD79B บางราย, CNPY3 gain ~25%, NFKBIZ amp",bio:"Biallelic TP53 loss; ชีววิทยาคล้าย MCD (IRF4, IgM, IGHV4-34) — อาจพึ่ง BCR/NF-κB",rel:"—",px:"ด้อย; ต้องมี CNV จึงจะ call ได้ — TP53 mutation อย่างเดียวไม่ใช่ A53",tx:"ยังไม่มีข้อมูลว่า BTKi ได้ผลแบบ MCD (Phoenix ไม่มี CNV); เหมาะกับ clinical trial / T-cell engager / CAR-T"},
+en:{t:"TP53 inactivation + aneuploidy",coo:"ABC 50–75%, remainder GCB/unclassified",g:"TP53 87%, 17p loss, 6q loss, multiple arm-level gains/losses, B2M, ETV6, MYD88 L265P / CD79B in some, CNPY3 gain ~25%, NFKBIZ amp",bio:"Biallelic TP53 loss; MCD-like biology (IRF4, IgM, IGHV4-34) — may depend on BCR/NF-κB",rel:"—",px:"Inferior; CNV data needed to call — a TP53 mutation alone is not A53",tx:"Unknown whether BTKi works as in MCD (Phoenix lacked CNV); suited to clinical trials / T-cell engagers / CAR-T"}},
+{k:"BN2",c:"--BN2",th:{t:"BCL6 translocation + NOTCH2",coo:"ทั้ง 3 แบบ ส่วนใหญ่ unclassified",g:"BCL6-R 73%, TNFAIP3 52%, DTX1 50%, NOTCH2 42%, CD70 41% (เฉพาะ BN2), BCL10, SPEN, UBE2A, CCND3, MYD88 non-L265P",bio:"NOTCH2 + NF-κB (BCL10, TNFAIP3); IgM/IGHV4-34 บ่อย; TME มี TFH/stroma มาก; อาจมาจาก occult MZL",rel:"Marginal zone lymphoma",px:"ABC/GCB-BN2 ผลดี; unclassified-BN2 ด้อย",tx:"Phoenix: ไม่เห็นประโยชน์ของ ibrutinib — BTKi efficacy ยังเป็นคำถามเปิด; R-CHOP / pola-R-CHP ตามมาตรฐาน"},
+en:{t:"BCL6 translocation + NOTCH2",coo:"All three COO, mostly unclassified",g:"BCL6-R 73%, TNFAIP3 52%, DTX1 50%, NOTCH2 42%, CD70 41% (unique to BN2), BCL10, SPEN, UBE2A, CCND3, MYD88 non-L265P",bio:"NOTCH2 + NF-κB (BCL10, TNFAIP3); frequent IgM/IGHV4-34; TFH- and stroma-rich TME; may arise from occult MZL",rel:"Marginal zone lymphoma",px:"ABC/GCB-BN2 favorable; unclassified-BN2 inferior",tx:"Phoenix: no ibrutinib benefit — BTKi efficacy remains an open question; standard R-CHOP / pola-R-CHP"}},
+{k:"ST2",c:"--ST2",th:{t:"SGK1 + TET2",coo:"GCB เป็นหลัก (~10% ของ DLBCL)",g:"TET2 48%, DUSP2 44%, ZFP36L1, SGK1 37%, NFKBIA, ITPKB, SOCS1, ACTG1, JUNB, STAT3, P2RY8/GNA13",bio:"Tonic BCR → PI3K/AKT; JAK-STAT/STAT6 (IL-4 จาก TFH); BCL2 ต่ำ; glucocorticoid ยับยั้ง tonic BCR signaling",rel:"NLPHL / T-cell/histiocyte-rich LBCL",px:"ดีมากกับ R-CHOP",tx:"มาตรฐาน R-CHOP; RAC2 mutation อาจทำให้ดื้อ ibrutinib"},
+en:{t:"SGK1 + TET2",coo:"Mostly GCB (~10% of DLBCL)",g:"TET2 48%, DUSP2 44%, ZFP36L1, SGK1 37%, NFKBIA, ITPKB, SOCS1, ACTG1, JUNB, STAT3, P2RY8/GNA13",bio:"Tonic BCR → PI3K/AKT; JAK-STAT/STAT6 (IL-4 from TFH); low BCL2; glucocorticoids inhibit tonic BCR signaling",rel:"NLPHL / T-cell/histiocyte-rich LBCL",px:"Excellent with R-CHOP",tx:"Standard R-CHOP; RAC2 mutations may confer ibrutinib resistance"}},
+{k:"EZB",c:"--EZB",th:{t:"EZH2 + BCL2 translocation",coo:"GCB (>60% ของ GCB)",g:"BCL2-R 68%, TNFRSF14 66%, KMT2D 54%, CREBBP 53%, EZH2 45%, EP300, MEF2B, IRF8, GNA13, S1PR2, STAT6, CIITA; EZB-DH เพิ่ม TP53, GNA13, DDX3X, FOXO1",bio:"Epigenetic (EZH2/KMT2D/CREBBP), tonic BCR, GC light zone + TFH ใน nonDH; EZB-DH = dark zone/MYC, TME เย็น, มัก BCR-negative",rel:"Follicular lymphoma (transformation)",px:"EZB-nonDH ดี; EZB-DH (= HGBL-MYC/BCL2) ด้อยกับ R-CHOP",tx:"EZH2 inhibitor (tazemetostat) ใน EZH2-mut (trial ใน DLBCL); EZB-DH: venetoclax-containing ViPOR CR 3/6, 2-y PFS 47%; nonDH ที่มี CARD11/TNFAIP3 อาจดื้อ BTKi"},
+en:{t:"EZH2 + BCL2 translocation",coo:"GCB (>60% of GCB)",g:"BCL2-R 68%, TNFRSF14 66%, KMT2D 54%, CREBBP 53%, EZH2 45%, EP300, MEF2B, IRF8, GNA13, S1PR2, STAT6, CIITA; EZB-DH adds TP53, GNA13, DDX3X, FOXO1",bio:"Epigenetic (EZH2/KMT2D/CREBBP), tonic BCR, GC light zone + TFH in nonDH; EZB-DH = dark zone/MYC, T cell–poor TME, often BCR-negative",rel:"Follicular lymphoma (transformation)",px:"EZB-nonDH favorable; EZB-DH (= HGBL-MYC/BCL2) inferior with R-CHOP",tx:"EZH2 inhibitor (tazemetostat) for EZH2-mutant (DLBCL trials); EZB-DH: venetoclax-containing ViPOR CR 3/6, 2-y PFS 47%; nonDH with CARD11/TNFAIP3 may resist BTKi"}}];
+const CL={th:["ยีน/lesion เด่น","ชีววิทยา","Lymphoma ที่สัมพันธ์","พยากรณ์โรค (R-CHOP)","นัยทางการรักษา"],en:["Key genes / lesions","Biology","Related lymphomas","Prognosis (R-CHOP)","Therapeutic implications"]};
 
-const EV=[
+const EV={th:[
 ["Wilson 2015 (Nat Med)","R/R DLBCL, ibrutinib เดี่ยว","ORR ABC 38% vs GCB 5%; MYD88+CD79B (MCD) ตอบสนองดีที่สุด","BTKi ได้ผลในกลุ่ม chronic active BCR"],
 ["Lionakis 2017 (Cancer Cell)","PCNSL, ibrutinib","ตอบสนอง 94% (PCNSL ≈ MCD biology)","MCD/PCNSL ไว BTKi"],
 ["Phoenix — Wilson 2021 (Cancer Cell)","Non-GCB, ibrutinib + R-CHOP vs R-CHOP (post hoc LymphGen)","อายุ <60: MCD 3-y EFS 100% vs 48%; N1 OS 100% vs 50%; BN2 ไม่ต่าง; ≥60 ปี toxicity สูง","Hypothesis-generating; ESCALADE (acalabrutinib + R-CHOP, non-GCB) ยังไม่รายงานผล"],
 ["POLARIX (NEJM 2022)","1L IPI 2–5, pola-R-CHP vs R-CHOP","PFS ดีขึ้นโดยรวม; exploratory: ประโยชน์รวมอยู่ใน ABC/non-GCB มากกว่า GCB","พิจารณา pola-R-CHP โดยเฉพาะ ABC/non-GCB, IPI ≥2"],
 ["Smart Start (Westin, JCO 2023)","1L non-GCB: R + lenalidomide + ibrutinib ก่อนเคมี","ORR สูงหลัง 2 รอบก่อนเคมี; ข้อมูล phase 2","แนวคิด chemo-sparing ใน non-GCB"],
 ["ViPOR — Melani 2024 (NEJM)","R/R: venetoclax, ibrutinib, prednisone, obinutuzumab, lenalidomide","ORR 54%, 2-y PFS 34%; MCD CR 5/6, N1 CR 1/1, EZB-DH CR 3/6 (2-y PFS 47%); หลัง 1 line CR 80%","Subtype-informed targeted combo; ยังเป็น phase 1b/2"],
-["frontMIND (ASCO 2026 / Lancet)","1L high-intermediate/high-risk, tafasitamab + lenalidomide + R-CHOP","PFS HR 0.75; 24-mo PFS 71.1% vs 62.9%; grade ≥3 AE 87% vs 76%","ทางเลือกใหม่สำหรับ high-risk IPI — ตรวจสถานะการอนุมัติ/การเบิกจ่าย"]];
-const RR=[
+["frontMIND (ASCO 2026 / Lancet)","1L high-intermediate/high-risk, tafasitamab + lenalidomide + R-CHOP","PFS HR 0.75; 24-mo PFS 71.1% vs 62.9%; grade ≥3 AE 87% vs 76%","ทางเลือกใหม่สำหรับ high-risk IPI — ตรวจสถานะการอนุมัติ/การเบิกจ่าย"]],
+en:[
+["Wilson 2015 (Nat Med)","R/R DLBCL, single-agent ibrutinib","ORR ABC 38% vs GCB 5%; MYD88+CD79B (MCD) most responsive","BTKi works in chronic active BCR disease"],
+["Lionakis 2017 (Cancer Cell)","PCNSL, ibrutinib","94% responses (PCNSL ≈ MCD biology)","MCD/PCNSL are BTKi-sensitive"],
+["Phoenix — Wilson 2021 (Cancer Cell)","Non-GCB, ibrutinib + R-CHOP vs R-CHOP (post hoc LymphGen)","Age <60: MCD 3-y EFS 100% vs 48%; N1 OS 100% vs 50%; BN2 no difference; ≥60 y higher toxicity","Hypothesis-generating; ESCALADE (acalabrutinib + R-CHOP, non-GCB) not yet reported"],
+["POLARIX (NEJM 2022)","1L IPI 2–5, pola-R-CHP vs R-CHOP","Overall PFS benefit; exploratory: benefit concentrated in ABC/non-GCB rather than GCB","Consider pola-R-CHP, especially ABC/non-GCB, IPI ≥2"],
+["Smart Start (Westin, JCO 2023)","1L non-GCB: R + lenalidomide + ibrutinib before chemotherapy","High ORR after 2 cycles before chemotherapy; phase 2 data","Chemo-sparing concept in non-GCB"],
+["ViPOR — Melani 2024 (NEJM)","R/R: venetoclax, ibrutinib, prednisone, obinutuzumab, lenalidomide","ORR 54%, 2-y PFS 34%; MCD CR 5/6, N1 CR 1/1, EZB-DH CR 3/6 (2-y PFS 47%); after 1 prior line CR 80%","Subtype-informed targeted combination; still phase 1b/2"],
+["frontMIND (ASCO 2026 / Lancet)","1L high-intermediate/high-risk, tafasitamab + lenalidomide + R-CHOP","PFS HR 0.75; 24-mo PFS 71.1% vs 62.9%; grade ≥3 AE 87% vs 76%","New option for high-risk IPI — check approval/reimbursement status"]]};
+const RR={th:[
 ["Primary refractory / relapse ≤12 เดือน, fit","CAR-T 2L: axi-cel (ZUMA-7), liso-cel (TRANSFORM)","ถ้าเข้าถึง CAR-T ไม่ได้: salvage + ASCT ในรายที่ chemosensitive"],
 ["Relapse >12 เดือน, transplant-eligible","Salvage (R-ICE / R-DHAP / R-GDP) → HDT/ASCT","CAR-T ในบรรทัดถัดไป"],
 ["Transplant-ineligible","Glofitamab-GemOx (STARGLO), pola-BR, tafasitamab-lenalidomide, liso-cel (PILOT)","ViPOR / BTKi-based trial สำหรับ MCD, N1, EZB-DH"],
-["≥3L","Bispecific (glofitamab, epcoritamab), CAR-T, loncastuximab","เช็ค CD19/CD20 ก่อนเลือก target ซ้ำ"]];
+["≥3L","Bispecific (glofitamab, epcoritamab), CAR-T, loncastuximab","เช็ค CD19/CD20 ก่อนเลือก target ซ้ำ"]],
+en:[
+["Primary refractory / relapse ≤12 months, fit","2L CAR-T: axi-cel (ZUMA-7), liso-cel (TRANSFORM)","If CAR-T is not accessible: salvage + ASCT in chemosensitive patients"],
+["Relapse >12 months, transplant-eligible","Salvage (R-ICE / R-DHAP / R-GDP) → HDT/ASCT","CAR-T in the next line"],
+["Transplant-ineligible","Glofitamab-GemOx (STARGLO), pola-BR, tafasitamab-lenalidomide, liso-cel (PILOT)","ViPOR / BTKi-based trials for MCD, N1, EZB-DH"],
+["≥3L","Bispecifics (glofitamab, epcoritamab), CAR-T, loncastuximab","Check CD19/CD20 before re-targeting the same antigen"]]};
 
 const $=id=>document.getElementById(id);
-const chipHtml=(arr,box,dot)=>box.innerHTML=arr.map(a=>`<label class="chip"><input type="checkbox" id="x_${a[0]}">${dot&&a[2]?`<i style="background:${COL[a[2]]}"></i>`:""}${a[1]}</label>`).join("");
-chipHtml(SITES,$("sites"));chipHtml(SV,$("sv"));
-const groups={};MUT.forEach(m=>(groups[m[2]||"อื่น ๆ"]??=[]).push(m));
-$("muts").innerHTML=Object.entries(groups).map(([g,a])=>`<div class="grp">${g==="อื่น ๆ"?"ยีนอื่นที่พบบ่อย (ไม่ใช้ในคะแนน)":"ชี้ไปทาง "+g}</div><div class="chips">${a.map(m=>`<label class="chip"><input type="checkbox" id="x_${m[0]}">${m[2]?`<i style="background:${COL[m[2]]}"></i>`:""}${m[1]}</label>`).join("")}</div>`).join("");
-$("cards").innerHTML=CARDS.map(c=>`<article class="card" style="--c:var(${c.c})"><h3>${c.k}</h3><div class="note">${c.t} · ${c.coo}</div><dl><dt>ยีน/lesion เด่น</dt><dd>${c.g}</dd><dt>ชีววิทยา</dt><dd>${c.bio}</dd><dt>Lymphoma ที่สัมพันธ์</dt><dd>${c.rel}</dd><dt>พยากรณ์โรค (R-CHOP)</dt><dd>${c.px}</dd><dt>นัยทางการรักษา</dt><dd>${c.tx}</dd></dl></article>`).join("");
-$("ev").innerHTML=EV.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:"<b>"+x+"</b>"}</td>`).join("")}</tr>`).join("");
-$("rr").innerHTML=RR.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:"<b>"+x+"</b>"}</td>`).join("")}</tr>`).join("");
+const lbl=x=>Array.isArray(x)?L(x[0],x[1]):x;
+const chip=(a,dot)=>`<label class="chip"><input type="checkbox" id="x_${a[0]}">${dot&&a[2]?`<i style="background:${COL[a[2]]}"></i>`:""}<span data-chip="${a[0]}">${lbl(a[1])}</span></label>`;
+$("sites").innerHTML=SITES.map(a=>chip(a)).join("");$("sv").innerHTML=SV.map(a=>chip(a)).join("");
+const groups={};MUT.forEach(m=>(groups[m[2]||"other"]??=[]).push(m));
+$("muts").innerHTML=Object.entries(groups).map(([g,a])=>`<div class="grp" data-grp="${g}"></div><div class="chips">${a.map(m=>chip(m,1)).join("")}</div>`).join("");
+
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=T[lang][e.dataset.t]);
+ document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=T[lang][e.dataset.tp]);
+ document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+ document.querySelectorAll("[data-grp]").forEach(e=>{const g=e.dataset.grp;e.textContent=g==="other"?L("ยีนอื่นที่พบบ่อย (ไม่ใช้ในคะแนน)","Other common genes (not scored)"):L("ชี้ไปทาง ","Points to ")+g});
+ $("x_aneu").nextElementSibling.textContent=lbl(SV[5][1]);
+ $("cards").innerHTML=CARDS.map(c=>{const d=c[lang],h=CL[lang];return `<article class="card" style="--c:var(${c.c})"><h3>${c.k}</h3><div class="note">${d.t} · ${d.coo}</div><dl><dt>${h[0]}</dt><dd>${d.g}</dd><dt>${h[1]}</dt><dd>${d.bio}</dd><dt>${h[2]}</dt><dd>${d.rel}</dd><dt>${h[3]}</dt><dd>${d.px}</dd><dt>${h[4]}</dt><dd>${d.tx}</dd></dl></article>`}).join("");
+ const rows=a=>a.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:"<b>"+x+"</b>"}</td>`).join("")}</tr>`).join("");
+ document.querySelectorAll(".stack td[data-l]").forEach(c=>c.removeAttribute("data-l"));
+ $("ev").innerHTML=rows(EV[lang]);$("rr").innerHTML=rows(RR[lang]);
+ $("sampleNote").innerHTML=T[lang].sampleNote;$("parseMsg").textContent="";
+ render();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;try{localStorage.setItem("dlbcl_lang",lang)}catch(e){}applyLang()}));
 
 const on=k=>!!$("x_"+k)?.checked;
 const num=id=>{const v=$(id).value;return v===""?null:+v};
 
 function compute(){
  const ldhv=num("ldhv"),uln=num("uln");const ldh=ldhv!=null&&uln>0?ldhv/uln:null;
- $("ldhOut").textContent=ldh==null?(ldhv!=null?"ใส่ ULN":"—"):ldh.toFixed(2)+"× "+(ldh>3?"(>3× ULN)":ldh>1?"(> ULN)":"(ปกติ)");
+ $("ldhOut").textContent=ldh==null?(ldhv!=null?L("ใส่ ULN","Enter ULN"):"—"):ldh.toFixed(2)+"× "+(ldh>3?"(>3× ULN)":ldh>1?"(> ULN)":L("(ปกติ)","(normal)"));
  const age=num("age"),ecog=+$("ecog").value,stage=+$("stage").value,ens=num("ens")??0;
  const has=age!=null&&ldh!=null;
- const ipiF=[age>60,ldh>1,ecog>=2,stage>=3,ens>1];const ipi=ipiF.filter(Boolean).length;
+ const ipi=[age>60,ldh>1,ecog>=2,stage>=3,ens>1].filter(Boolean).length;
  const ipiG=ipi<=1?"Low":ipi===2?"Low-intermediate":ipi===3?"High-intermediate":"High";
  const aa=[ldh>1,ecog>=2,stage>=3].filter(Boolean).length;
- let ncc=(age>75?3:age>60?2:age>40?1:0)+(ldh>3?2:ldh>1?1:0)+(stage>=3?1:0)+(["bm","cns","livgi","lung"].some(on)?1:0)+(ecog>=2?1:0);
+ const ncc=(age>75?3:age>60?2:age>40?1:0)+(ldh>3?2:ldh>1?1:0)+(stage>=3?1:0)+(["bm","cns","livgi","lung"].some(on)?1:0)+(ecog>=2?1:0);
  const nccG=ncc<=1?"Low (5-y OS ~96%)":ncc<=3?"Low-int (~82%)":ncc<=5?"High-int (~64%)":"High (~33%)";
  const cns=ipi+(on("kid")?1:0);const cnsG=cns<=1?"Low (~0.6%)":cns<=3?"Intermediate (~3.4%)":"High (~10.2%)";
- // COO
  const cd10=$("cd10").value,bcl6=$("bcl6").value,mum1=$("mum1").value,gep=$("gep").value;
- let hans="ไม่ครบ";
+ let hans=L("ไม่ครบ","Incomplete");
  if(cd10==="1")hans="GCB";else if(cd10==="0"){if(bcl6==="0")hans="Non-GCB";else if(bcl6==="1"){if(mum1==="1")hans="Non-GCB";else if(mum1==="0")hans="GCB"}}
  const coo=gep||hans;
  const myc=num("mycihc"),bcl2=num("bcl2ihc");const de=myc!=null&&bcl2!=null&&myc>=40&&bcl2>=50;
- // subtype scores
  const sc={};ST.forEach(s=>{sc[s]=Object.entries(W[s]).reduce((t,[k,w])=>t+(on(k)?w:0),0)});
- const biallelic=on("TP53")&&on("TP53del");
- if(!(on("aneu")||biallelic))sc.A53=Math.min(sc.A53,2.5);
+ if(!(on("aneu")||(on("TP53")&&on("TP53del"))))sc.A53=Math.min(sc.A53,2.5);
  const rank=ST.map(s=>[s,sc[s]]).sort((a,b)=>b[1]-a[1]);
- let call="Other",sub="ไม่เข้า subtype ใด (LymphGen ‘Other’ ≈ 50–60% ของเคส)",conf="";
+ let call="Other",sub=L("ไม่เข้า subtype ใด (LymphGen ‘Other’ ≈ 50–60% ของเคส)","No subtype assigned (LymphGen ‘Other’ ≈ 50–60% of cases)");
  const [b1,b2]=rank;
  if(b1[1]>=3){
-  call=b1[0];conf=b1[1]>=5?"core-like":"probable";
-  if(call==="EZB"&&on("MYCR"))call="EZB-DH";else if(call==="EZB")call="EZB-nonDH";
-  sub=conf;
-  if(b2[1]>=3&&b1[1]-b2[1]<1.5){sub=`composite ${b1[0]}/${b2[0]}`;}
+  call=b1[0];sub=b1[1]>=5?"core-like":"probable";
+  if(call==="EZB")call=on("MYCR")?"EZB-DH":"EZB-nonDH";
+  if(b2[1]>=3&&b1[1]-b2[1]<1.5)sub=`composite ${b1[0]}/${b2[0]}`;
  }
- const anyMut=MUT.some(m=>on(m[0]))||SV.some(s=>on(s[0]));
- if(!anyMut){call="—";sub="ยังไม่มีข้อมูล genomic";}
- return {age,ecog,ldh,ldhv,uln,stage,ens,has,ipi,ipiG,aa,ncc,nccG,cns,cnsG,hans,coo,gep,myc,bcl2,de,sc,rank,call,sub,conf,biallelic};
+ if(!(MUT.some(m=>on(m[0]))||SV.some(s=>on(s[0])))){call="—";sub=L("ยังไม่มีข้อมูล genomic","No genomic data yet")}
+ return {age,ecog,ldh,ldhv,uln,stage,ens,has,ipi,ipiG,aa,ncc,nccG,cns,cnsG,hans,coo,gep,myc,bcl2,de,sc,call,sub};
 }
 
 function flags(r){
- const F=[];const add=(t,c="")=>F.push([t,c]);
+ const F=[];const add=(th,en,c="")=>F.push([L(th,en),c]);
  const fish=$("fishdone").value==="1",cnv=$("cnvdone").value==="1";
- if(on("MYCR")&&on("BCL2R"))add("<b>DLBCL/HGBL with MYC and BCL2 rearrangements</b> (WHO-HEM5) ≈ EZB-DH: ผลด้อยกับ R-CHOP; หลายศูนย์ใช้ DA-EPOCH-R หรือ intensified regimen (ไม่มี RCT) — พิจารณา clinical trial และ CNS staging","w");
- else if(on("MYCR")&&on("BCL6R"))add("MYC + BCL6 rearrangement: ICC = HGBL-MYC/BCL6 (provisional); WHO-HEM5 จัดตาม morphology (DLBCL NOS / HGBL NOS)","w");
- else if(on("MYCR"))add("Single-hit MYC rearrangement: ตรวจ partner (IG partner พยากรณ์แย่กว่า)","");
- if(!fish)add("ยังไม่ได้ทำ FISH MYC/BCL2/BCL6 — จำเป็นสำหรับการจัด HGBL และ EZB/BN2 (อย่างน้อย MYC; ถ้า MYC+ ต่อ BCL2/BCL6)","");
- if(r.de&&!(on("MYCR")&&on("BCL2R")))add("Double-expressor (MYC ≥40%, BCL2 ≥50%): พยากรณ์แย่กว่า แต่ไม่ใช่ข้อบ่งชี้ intensify โดยลำพัง","w");
- if(r.has&&r.ipi>=2&&(r.coo==="Non-GCB"||r.coo==="ABC"))add("IPI ≥2 + "+r.coo+": <b>pola-R-CHP</b> (POLARIX; ประโยชน์เด่นใน ABC/non-GCB — exploratory)","g");
- else if(r.has&&r.ipi>=2)add("IPI ≥2: pola-R-CHP เป็นทางเลือก 1L (POLARIX); ใน GCB ประโยชน์ไม่ชัด","");
- if(r.has&&r.ipi>=3&&r.age<=80)add("High-intermediate/high IPI: <b>tafasitamab + lenalidomide + R-CHOP</b> (frontMIND, PFS HR 0.75) — ตรวจสถานะการอนุมัติในประเทศ","g");
- if(r.age>80)add("อายุ >80 ปี: พิจารณา R-mini-CHOP / pola-R-mini-CHP ตาม fitness (geriatric assessment)","");
- if(r.has&&(r.cns>=4||on("testis")||on("breast")||on("uterus")||on("kid")))add("CNS risk สูง (CNS-IPI "+r.cns+(on("testis")?", testis":"")+(on("kid")?", kidney/adrenal":"")+"): ทำ MRI สมอง + CSF cytology/flow; การให้ HD-MTX prophylaxis หลักฐานจำกัด — ตัดสินรายบุคคล","w");
- if(on("testis"))add("Testicular involvement: CNS staging/prophylaxis และ contralateral scrotal RT — ชีววิทยามักเป็น MCD","w");
- if(on("cns")||on("eye"))add("CNS/vitreoretinal involvement: ใช้ CNS-penetrating regimen (HD-MTX-based); MCD-like → BTKi มีบทบาทใน R/R","w");
- const c=r.call.replace(/-.*$/,"");
- const S={MCD:["MCD-like: extranodal/CNS predilection; Phoenix (<60 ปี) ibrutinib + R-CHOP EFS 100% vs 48% (post hoc) — แนะนำ BTKi-based trial; R/R: ViPOR/BTKi","w"],
- N1:["N1-like: R-CHOP 5-y OS ~27%; Phoenix (<60 ปี) ได้ประโยชน์จาก ibrutinib; ตรวจ KRAS/NRAS/BRAF → targeted trial","w"],
- A53:["A53-like (biallelic TP53/aneuploidy): ดื้อเคมี; พิจารณา clinical trial, CAR-T/bispecific เร็วเมื่อ relapse","w"],
- BN2:["BN2-like: อาจมาจาก MZL; ผลดีถ้า COO เป็น ABC/GCB, ด้อยถ้า unclassified; BTKi ไม่ได้ประโยชน์ใน Phoenix","" ],
- ST2:["ST2-like: พยากรณ์ดีมากกับ R-CHOP — standard therapy เหมาะสม","g"],
- EZB:[r.call==="EZB-DH"?"EZB-DH: MYC-driven dark zone biology; venetoclax-containing regimen (ViPOR) มี CR 3/6 ใน R/R":"EZB-nonDH: พยากรณ์ดี; ซักประวัติ FL เดิม; EZH2-mutant → tazemetostat trial ใน R/R; CARD11/TNFAIP3 อาจดื้อ BTKi",r.call==="EZB-DH"?"w":"g"]};
- if(S[c])add(S[c][0],S[c][1]);
- if(on("TP53")&&c!=="A53")add("TP53 mutation (ไม่พอสำหรับ A53 ถ้าไม่มี CNV): พยากรณ์ด้อยในหลายการศึกษา","w");
- if(!cnv&&MUT.some(m=>on(m[0])))add("ไม่มีข้อมูล copy number — A53 และบาง MCD feature (CDKN2A, SPIB, 18q) ประเมินไม่ได้; ส่ง LymphGen 2.0 เพื่อผลทางการ","");
- if($("ebv").value==="1")add("EBER+: พิจารณา EBV-positive DLBCL (แยก entity); ประเมิน immunodeficiency","");
+ if(on("MYCR")&&on("BCL2R"))add("<b>DLBCL/HGBL with MYC and BCL2 rearrangements</b> (WHO-HEM5) ≈ EZB-DH: ผลด้อยกับ R-CHOP; หลายศูนย์ใช้ DA-EPOCH-R หรือ intensified regimen (ไม่มี RCT) — พิจารณา clinical trial และ CNS staging","<b>DLBCL/HGBL with MYC and BCL2 rearrangements</b> (WHO-HEM5) ≈ EZB-DH: inferior with R-CHOP; many centers use DA-EPOCH-R or intensified regimens (no RCT) — consider a clinical trial and CNS staging","w");
+ else if(on("MYCR")&&on("BCL6R"))add("MYC + BCL6 rearrangement: ICC = HGBL-MYC/BCL6 (provisional); WHO-HEM5 จัดตาม morphology (DLBCL NOS / HGBL NOS)","MYC + BCL6 rearrangement: ICC = HGBL-MYC/BCL6 (provisional); WHO-HEM5 classifies by morphology (DLBCL NOS / HGBL NOS)","w");
+ else if(on("MYCR"))add("Single-hit MYC rearrangement: ตรวจ partner (IG partner พยากรณ์แย่กว่า)","Single-hit MYC rearrangement: check the partner (IG partner carries a worse prognosis)");
+ if(!fish)add("ยังไม่ได้ทำ FISH MYC/BCL2/BCL6 — จำเป็นสำหรับการจัด HGBL และ EZB/BN2 (อย่างน้อย MYC; ถ้า MYC+ ต่อ BCL2/BCL6)","FISH for MYC/BCL2/BCL6 not done — needed for HGBL and EZB/BN2 (at least MYC; if MYC+, add BCL2/BCL6)");
+ if(r.de&&!(on("MYCR")&&on("BCL2R")))add("Double-expressor (MYC ≥40%, BCL2 ≥50%): พยากรณ์แย่กว่า แต่ไม่ใช่ข้อบ่งชี้ intensify โดยลำพัง","Double-expressor (MYC ≥40%, BCL2 ≥50%): worse prognosis, but not by itself an indication to intensify","w");
+ if(r.has&&r.ipi>=2&&(r.coo==="Non-GCB"||r.coo==="ABC"))add("IPI ≥2 + "+r.coo+": <b>pola-R-CHP</b> (POLARIX; ประโยชน์เด่นใน ABC/non-GCB — exploratory)","IPI ≥2 + "+r.coo+": <b>pola-R-CHP</b> (POLARIX; benefit most evident in ABC/non-GCB — exploratory)","g");
+ else if(r.has&&r.ipi>=2)add("IPI ≥2: pola-R-CHP เป็นทางเลือก 1L (POLARIX); ใน GCB ประโยชน์ไม่ชัด","IPI ≥2: pola-R-CHP is a 1L option (POLARIX); benefit unclear in GCB");
+ if(r.has&&r.ipi>=3&&r.age<=80)add("High-intermediate/high IPI: <b>tafasitamab + lenalidomide + R-CHOP</b> (frontMIND, PFS HR 0.75) — ตรวจสถานะการอนุมัติในประเทศ","High-intermediate/high IPI: <b>tafasitamab + lenalidomide + R-CHOP</b> (frontMIND, PFS HR 0.75) — check local approval status","g");
+ if(r.age>80)add("อายุ >80 ปี: พิจารณา R-mini-CHOP / pola-R-mini-CHP ตาม fitness (geriatric assessment)","Age >80: consider R-mini-CHOP / pola-R-mini-CHP according to fitness (geriatric assessment)");
+ const ex=(on("testis")?", testis":"")+(on("kid")?", kidney/adrenal":"");
+ if(r.has&&(r.cns>=4||on("testis")||on("breast")||on("uterus")||on("kid")))add("CNS risk สูง (CNS-IPI "+r.cns+ex+"): ทำ MRI สมอง + CSF cytology/flow; การให้ HD-MTX prophylaxis หลักฐานจำกัด — ตัดสินรายบุคคล","High CNS risk (CNS-IPI "+r.cns+ex+"): brain MRI + CSF cytology/flow; evidence for HD-MTX prophylaxis is limited — decide individually","w");
+ if(on("testis"))add("Testicular involvement: CNS staging/prophylaxis และ contralateral scrotal RT — ชีววิทยามักเป็น MCD","Testicular involvement: CNS staging/prophylaxis and contralateral scrotal RT — biology is usually MCD","w");
+ if(on("cns")||on("eye"))add("CNS/vitreoretinal involvement: ใช้ CNS-penetrating regimen (HD-MTX-based); MCD-like → BTKi มีบทบาทใน R/R","CNS/vitreoretinal involvement: use a CNS-penetrating regimen (HD-MTX-based); MCD-like → BTKi has a role at relapse","w");
+ const c=r.call.replace(/-.*$/,""),dh=r.call==="EZB-DH";
+ const S={MCD:["MCD-like: extranodal/CNS predilection; Phoenix (<60 ปี) ibrutinib + R-CHOP EFS 100% vs 48% (post hoc) — แนะนำ BTKi-based trial; R/R: ViPOR/BTKi","MCD-like: extranodal/CNS predilection; Phoenix (<60 y) ibrutinib + R-CHOP EFS 100% vs 48% (post hoc) — consider a BTKi-based trial; R/R: ViPOR/BTKi","w"],
+ N1:["N1-like: R-CHOP 5-y OS ~27%; Phoenix (<60 ปี) ได้ประโยชน์จาก ibrutinib; ตรวจ KRAS/NRAS/BRAF → targeted trial","N1-like: R-CHOP 5-y OS ~27%; Phoenix (<60 y) benefit from ibrutinib; test KRAS/NRAS/BRAF → targeted trial","w"],
+ A53:["A53-like (biallelic TP53/aneuploidy): ดื้อเคมี; พิจารณา clinical trial, CAR-T/bispecific เร็วเมื่อ relapse","A53-like (biallelic TP53/aneuploidy): chemoresistant; consider clinical trials, early CAR-T/bispecifics at relapse","w"],
+ BN2:["BN2-like: อาจมาจาก MZL; ผลดีถ้า COO เป็น ABC/GCB, ด้อยถ้า unclassified; BTKi ไม่ได้ประโยชน์ใน Phoenix","BN2-like: may arise from MZL; favorable if COO is ABC/GCB, inferior if unclassified; no BTKi benefit in Phoenix",""],
+ ST2:["ST2-like: พยากรณ์ดีมากกับ R-CHOP — standard therapy เหมาะสม","ST2-like: excellent prognosis with R-CHOP — standard therapy is appropriate","g"],
+ EZB:dh?["EZB-DH: MYC-driven dark zone biology; venetoclax-containing regimen (ViPOR) มี CR 3/6 ใน R/R","EZB-DH: MYC-driven dark zone biology; venetoclax-containing regimen (ViPOR) achieved CR in 3/6 at relapse","w"]:["EZB-nonDH: พยากรณ์ดี; ซักประวัติ FL เดิม; EZH2-mutant → tazemetostat trial ใน R/R; CARD11/TNFAIP3 อาจดื้อ BTKi","EZB-nonDH: favorable; ask about prior FL; EZH2-mutant → tazemetostat trial at relapse; CARD11/TNFAIP3 may resist BTKi","g"]};
+ if(S[c])add(...S[c]);
+ if(on("TP53")&&c!=="A53")add("TP53 mutation (ไม่พอสำหรับ A53 ถ้าไม่มี CNV): พยากรณ์ด้อยในหลายการศึกษา","TP53 mutation (not sufficient for A53 without CNV): adverse prognosis in many studies","w");
+ if(!cnv&&MUT.some(m=>on(m[0])))add("ไม่มีข้อมูล copy number — A53 และบาง MCD feature (CDKN2A, SPIB, 18q) ประเมินไม่ได้; ส่ง LymphGen 2.0 เพื่อผลทางการ","No copy-number data — A53 and some MCD features (CDKN2A, SPIB, 18q) cannot be assessed; submit to LymphGen 2.0 for a formal call");
+ if($("ebv").value==="1")add("EBER+: พิจารณา EBV-positive DLBCL (แยก entity); ประเมิน immunodeficiency","EBER+: consider EBV-positive DLBCL (separate entity); assess for immunodeficiency");
  return F;
 }
 
 function render(){
  const r=compute();
  $("callName").textContent=r.call;$("callName").style.color=COL[r.call.replace(/-.*$/,"")]||"var(--ink)";
- $("callSub").textContent=r.sub;$("jump").textContent="ผล: "+r.call+" · IPI "+(r.has?r.ipi:"?");
- $("callNote").textContent=r.call==="—"?"เลือก mutation / FISH / CNV เพื่อดูการจำแนก":"ประมาณการจาก feature score — ยืนยันด้วย LymphGen 2.0";
+ $("callSub").textContent=r.sub;
+ $("jump").textContent=L("ผล: ","Result: ")+r.call+" · IPI "+(r.has?r.ipi:"?");
+ $("callNote").textContent=r.call==="—"?L("เลือก mutation / FISH / CNV เพื่อดูการจำแนก","Select mutations / FISH / CNV to see the classification"):L("ประมาณการจาก feature score — ยืนยันด้วย LymphGen 2.0","Estimated from feature score — confirm with LymphGen 2.0");
  const mx=Math.max(8,...Object.values(r.sc));
  $("bars").innerHTML=ST.map(s=>`<div class="bar"><span>${s}</span><div class="t"><div style="width:${r.sc[s]/mx*100}%;background:${COL[s]}"></div></div><span class="n">${r.sc[s].toFixed(1)}</span></div>`).join("");
- const kv=[["IPI",r.has?`${r.ipi} · ${r.ipiG}`:"ต้องการอายุ + LDH + ULN"],["NCCN-IPI",r.has?`${r.ncc} · ${r.nccG}`:"—"],["CNS-IPI (2-y CNS relapse)",r.has?`${r.cns} · ${r.cnsG}`:"—"],[r.age!=null&&r.age<=60?"aaIPI":"R-IPI",r.has?(r.age<=60?`${r.aa} · ${["Low","Low-int","High-int","High"][r.aa]}`:`${r.ipi} · ${r.ipi===0?"Very good":r.ipi<=2?"Good":"Poor"}`):"—"],["COO",r.gep?`${r.gep} (GEP)`:`${r.hans} (Hans)`],["MYC/BCL2 IHC",r.myc!=null&&r.bcl2!=null?`${r.myc}% / ${r.bcl2}%${r.de?" · DE":""}`:"—"]];
+ const kv=[["IPI",r.has?`${r.ipi} · ${r.ipiG}`:L("ต้องการอายุ + LDH + ULN","Needs age + LDH + ULN")],["NCCN-IPI",r.has?`${r.ncc} · ${r.nccG}`:"—"],["CNS-IPI (2-y CNS relapse)",r.has?`${r.cns} · ${r.cnsG}`:"—"],[r.age!=null&&r.age<=60?"aaIPI":"R-IPI",r.has?(r.age<=60?`${r.aa} · ${["Low","Low-int","High-int","High"][r.aa]}`:`${r.ipi} · ${r.ipi===0?"Very good":r.ipi<=2?"Good":"Poor"}`):"—"],["COO",r.gep?`${r.gep} (GEP)`:`${r.hans} (Hans)`],["MYC/BCL2 IHC",r.myc!=null&&r.bcl2!=null?`${r.myc}% / ${r.bcl2}%${r.de?" · DE":""}`:"—"]];
  $("kv").innerHTML=kv.map(([a,b])=>`<div><small>${a}</small><strong>${b}</strong></div>`).join("");
  const F=flags(r);
- $("flags").innerHTML=F.length?F.map(([t,c])=>`<li class="${c}">${t}</li>`).join(""):`<li>กรอกข้อมูลเพื่อดูข้อควรพิจารณา</li>`;
+ $("flags").innerHTML=F.length?F.map(([t,c])=>`<li class="${c}">${t}</li>`).join(""):`<li>${L("กรอกข้อมูลเพื่อดูข้อควรพิจารณา","Enter data to see considerations")}</li>`;
  window.__r=r;window.__F=F;
 }
 
 function summary(){
  const r=window.__r,F=window.__F;
- const sel=a=>a.filter(x=>on(x[0])).map(x=>x[1]).join(", ")||"none";
- return [`DLBCL molecular summary (${new Date().toLocaleDateString("th-TH")})`,
+ const sel=a=>a.filter(x=>on(x[0])).map(x=>Array.isArray(x[1])?x[1][1]:x[1]).join(", ")||"none";
+ return [`DLBCL molecular summary (${new Date().toLocaleDateString(lang==="en"?"en-GB":"th-TH")})`,
  `Age ${r.age??"?"}, ECOG ${r.ecog}, LDH ${r.ldhv??"?"} U/L (ULN ${r.uln??"?"}; ${r.ldh!=null?r.ldh.toFixed(2):"?"}x ULN), stage ${["","I","II","III","IV"][r.stage]}, EN sites ${r.ens}; sites: ${sel(SITES)}`,
  `IPI ${r.ipi} (${r.ipiG}); NCCN-IPI ${r.ncc}; CNS-IPI ${r.cns}`,
  `COO: ${r.gep?r.gep+" (GEP)":r.hans+" (Hans)"}; MYC/BCL2 IHC ${r.myc??"?"}/${r.bcl2??"?"}%${r.de?" (double-expressor)":""}`,
@@ -330,26 +395,26 @@ function summary(){
  `Note: approximation only; confirm with LymphGen 2.0 and tumor board.`].join("\n");
 }
 
-const SAMPLE={age:58,ecog:1,ldhv:450,stage:4,ens:2,cd10:"0",bcl6:"1",mum1:"1",gep:"",mycihc:50,bcl2ihc:70,ebv:"0",fishdone:"1",cnvdone:"0",x:["testis","MYD88L265P","CD79B","PIM1","BTG1","HLAB","KMT2D"]};
 let ULN0="";try{ULN0=localStorage.getItem("dlbcl_uln")||""}catch(e){}
 function setUln(){if(!$("uln").value)$("uln").value=ULN0||250}
 $("uln").addEventListener("change",()=>{ULN0=$("uln").value;try{localStorage.setItem("dlbcl_uln",ULN0)}catch(e){}});
+const SAMPLE={age:58,ecog:1,ldhv:450,stage:4,ens:2,cd10:"0",bcl6:"1",mum1:"1",gep:"",mycihc:50,bcl2ihc:70,ebv:"0",fishdone:"1",cnvdone:"0",x:["testis","MYD88L265P","CD79B","PIM1","BTG1","HLAB","KMT2D"]};
 function clearAll(){$("f").reset();document.querySelectorAll("#f input[type=checkbox]").forEach(c=>c.checked=false);$("sampleNote").hidden=true;$("parseMsg").textContent="";$("uln").value=ULN0;render()}
 function load(s){clearAll();for(const k of ["age","ecog","ldhv","stage","ens","cd10","bcl6","mum1","gep","mycihc","bcl2ihc","ebv","fishdone","cnvdone"])$(k).value=s[k];s.x.forEach(k=>$("x_"+k).checked=true);$("sampleNote").hidden=false;setUln();render()}
 
 $("parse").addEventListener("click",()=>{
  const txt=$("paste").value.toUpperCase();const hit=[];
- const alias={HLAB:/\bHLA-?B\b/,RAS:/\b(KRAS|NRAS|BRAF)\b/,NOTCH1:/\bNOTCH1\b/,NOTCH2:/\bNOTCH2\b/};
+ const alias={HLAB:/\bHLA-?B\b/,RAS:/\b(KRAS|NRAS|BRAF)\b/};
  if(/MYD88\W*L265P/.test(txt)){$("x_MYD88L265P").checked=true;hit.push("MYD88 L265P")}
  else if(/\bMYD88\b/.test(txt)){$("x_MYD88o").checked=true;hit.push("MYD88 (non-L265P)")}
  MUT.forEach(([k,l])=>{if(k.startsWith("MYD88"))return;const re=alias[k]||new RegExp("\\b"+k+"\\b");if(re.test(txt)){$("x_"+k).checked=true;hit.push(l)}});
- $("parseMsg").textContent=hit.length?"เลือกแล้ว: "+hit.join(", "):"ไม่พบยีนที่อยู่ในรายการ";
+ $("parseMsg").textContent=hit.length?L("เลือกแล้ว: ","Selected: ")+hit.join(", "):L("ไม่พบยีนที่อยู่ในรายการ","No listed genes found");
  render();
 });
 $("f").addEventListener("input",render);$("f").addEventListener("change",render);
 $("clear").addEventListener("click",clearAll);$("sample").addEventListener("click",()=>load(SAMPLE));
-$("copy").addEventListener("click",async()=>{const t=$("toast");try{await navigator.clipboard.writeText(summary());t.textContent="คัดลอกสรุปแล้ว"}catch(e){t.textContent="คัดลอกไม่ได้ในหน้านี้"}t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)});
-load(SAMPLE);
+$("copy").addEventListener("click",async()=>{const t=$("toast");try{await navigator.clipboard.writeText(summary());t.textContent=L("คัดลอกสรุปแล้ว","Summary copied")}catch(e){t.textContent=L("คัดลอกไม่ได้ในหน้านี้","Copy is blocked on this page")}t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)});
+load(SAMPLE);applyLang();
 }
 </script>
 </body>
